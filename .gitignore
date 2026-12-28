@@ -1,0 +1,20 @@
+# Allowlist: local tag data, backups and build artifacts must stay off GitHub.
+/*
+!/.gitignore
+!/README.md
+!/Core.swift
+!/Desk.swift
+!/Discovery.swift
+!/DiscoveryTest.swift
+!/Identity.swift
+!/Info.plist
+!/Integration.swift
+!/Memory.swift
+!/MemoryTests.swift
+!/Reader.swift
+!/Tests.swift
+!/Views.swift
+!/WriteReceipt.swift
+!/WaveTag.icns
+!/build.sh
+!/simulate.py
