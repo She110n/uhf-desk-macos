@@ -2,6 +2,15 @@ import Foundation
 
 @main struct Tests {
   static func main() throws {
+    let key = "interfaceLanguage"
+    let previous = UserDefaults.standard.object(forKey: key)
+    defer { UserDefaults.standard.set(previous, forKey: key) }
+    UserDefaults.standard.removeObject(forKey: key)
+    precondition(tr("Русский", "English") == "English")
+    UserDefaults.standard.set("ru", forKey: key)
+    precondition(tr("Русский", "English") == "Русский")
+    UserDefaults.standard.set("en", forKey: key)
+    precondition(tr("Русский", "English") == "English")
     precondition(frame(0x22, []).hex == "BB00220000227E")
     let sample = frame(0x22, [200, 48, 0] + Array(1...12) + [0, 0], 2)
     let id = try inventory(sample)

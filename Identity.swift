@@ -31,20 +31,28 @@ struct BankSheet: View {
         if i > 0 { Divider() }
         HStack(spacing: 12) {
           VStack(alignment: .leading, spacing: 4) {
-            Text(["Идентификатор · EPC", "Управление · PC", "Чип · TID", "Память · USER"][i]).font(
+            Text(
+              [
+                tr("Идентификатор · EPC", "Identifier · EPC"),
+                tr("Управление · PC", "Control · PC"), tr("Чип · TID", "Chip · TID"),
+                tr("Память · USER", "Memory · USER"),
+              ][i]
+            ).font(
               .callout
             ).foregroundStyle(.secondary)
-            Text(k == "USER" ? s.capacity : v?.hex ?? "Не считано").font(
+            Text(k == "USER" ? s.capacity : v?.hex ?? tr("Не считано", "Not read")).font(
               .system(size: 14, weight: .medium, design: .monospaced)
             ).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
           }
           Spacer()
           if let v, !v.isEmpty {
-            if k != "USER" { Text("\(v.count*8) бит").foregroundStyle(.secondary) }
-            Button("Копировать", systemImage: "doc.on.doc") {
+            if k != "USER" {
+              Text(tr("\(v.count*8) бит", "\(v.count*8) bits")).foregroundStyle(.secondary)
+            }
+            Button(tr("Копировать", "Copy"), systemImage: "doc.on.doc") {
               copyText(v.hex)
               copied(k)
-            }.buttonStyle(.borderless).labelStyle(.iconOnly).help("Копировать " + k)
+            }.buttonStyle(.borderless).labelStyle(.iconOnly).help(tr("Копировать ", "Copy ") + k)
           }
         }.padding(.vertical, 12)
       }

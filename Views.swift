@@ -22,9 +22,17 @@ struct Dump: View {
     ScrollView(.horizontal) {
       LazyVStack(alignment: .leading, spacing: 8) {
         if against != nil {
-          Text("А — выбранный снимок   Б — второй снимок").foregroundStyle(.secondary)
+          Text(
+            tr(
+              "А — выбранный снимок   Б — второй снимок",
+              "A — selected snapshot   B — second snapshot")
+          ).foregroundStyle(.secondary)
         } else {
-          Text("АДРЕС   00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  ASCII").foregroundStyle(
+          Text(
+            tr(
+              "АДРЕС   00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  ASCII",
+              "OFFSET  00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F  ASCII")
+          ).foregroundStyle(
             .secondary)
         }
         ForEach(
@@ -32,7 +40,7 @@ struct Dump: View {
         ) { i in
           HStack(spacing: 0) {
             Text(String(format: "%04X  ", i)).foregroundStyle(.secondary)
-            Text(against == nil ? "  " : "А ")
+            Text(against == nil ? "  " : tr("А ", "A "))
             line(data, i, against)
             if against == nil {
               Text(
@@ -46,7 +54,7 @@ struct Dump: View {
           }
           if let b = against {
             HStack(spacing: 0) {
-              Text("      Б ")
+              Text(tr("      Б ", "      B "))
               line(b, i, data)
             }
           }
@@ -64,10 +72,13 @@ struct Editor: View {
   var parsed: Bytes? { try? (mode == 0 ? parse(text) : ascii(text)) }
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
-      Text("Редактор USER").font(.title2.bold())
-      Text("Изменения сохраняются в новый снимок. Метка не изменится.")
+      Text(tr("Редактор USER", "USER editor")).font(.title2.bold())
+      Text(
+        tr(
+          "Изменения сохраняются в новый снимок. Метка не изменится.",
+          "Changes are saved to a new snapshot, not to the tag."))
       Picker(
-        "Формат",
+        tr("Формат", "Format"),
         selection: Binding(
           get: { mode },
           set: { v in
@@ -82,19 +93,29 @@ struct Editor: View {
       }.pickerStyle(.segmented).disabled(parsed == nil)
       Text(
         mode == 0
-          ? "Две цифры на байт, пробелы и переносы не учитываются."
-          : "Непечатные байты: \\x00. Обратная косая черта: \\x5C."
+          ? tr(
+            "Две цифры на байт, пробелы и переносы не учитываются.",
+            "Two hex digits per byte. Spaces and line breaks are ignored.")
+          : tr(
+            "Непечатные байты: \\x00. Обратная косая черта: \\x5C.",
+            "Non-printing bytes: \\x00. Backslash: \\x5C.")
       ).foregroundStyle(.secondary)
       TextEditor(text: $text).font(.system(.body, design: .monospaced)).disableAutocorrection(true)
         .frame(height: 240)
       HStack {
-        Text(parsed.map { "\($0.count) из \(s.user?.count ?? 0) байт" } ?? "Неверный формат")
-          .foregroundStyle(parsed?.count == s.user?.count ? Color.secondary : Color.orange)
+        Text(
+          parsed.map {
+            tr(
+              "\($0.count) из \(s.user?.count ?? 0) байт",
+              "\($0.count) of \(s.user?.count ?? 0) bytes")
+          } ?? tr("Неверный формат", "Invalid format")
+        )
+        .foregroundStyle(parsed?.count == s.user?.count ? Color.secondary : Color.orange)
         Spacer()
-        Button("Отмена") { dismiss() }.keyboardShortcut(.cancelAction)
-        Button("Сохранить копию") {
+        Button(tr("Отмена", "Cancel")) { dismiss() }.keyboardShortcut(.cancelAction)
+        Button(tr("Сохранить копию", "Save a copy")) {
           var c = s
-          c.name += " · копия"
+          c.name += tr(" · копия", " · copy")
           c.user = parsed
           save(c)
           dismiss()
